@@ -1,54 +1,35 @@
- import java.util.Scanner;
+import java.util.*;
 
 public class p6 {
 
-    static int n;
+    static int n, min = Integer.MAX_VALUE;
     static int[][] cost;
-    static boolean[] visited;
+    static boolean[] vis;
+    static int[] path, best;
 
-    static int minCost = Integer.MAX_VALUE;
+    static void tsp(int city, int count, int sum) {
 
-    static int[] path;
-    static int[] bestPath;
+        if (count == n) {
+            if (cost[city][0] > 0 && sum + cost[city][0] < min) {
 
-    // Function to find minimum cost
-    static void tsp(int city, int count, int totalCost) {
+                min = sum + cost[city][0];
 
-        // If all cities visited and return to start
-        if (count == n && cost[city][0] > 0) {
+                for (int i = 0; i < n; i++)
+                    best[i] = path[i];
 
-            int total = totalCost + cost[city][0];
-
-            // Update minimum cost
-            if (total < minCost) {
-
-                minCost = total;
-
-                // Store best path
-                for (int i = 0; i < n; i++) {
-                    bestPath[i] = path[i];
-                }
-
-                bestPath[n] = 0;
+                best[n] = 0; // return to source
             }
-
             return;
         }
 
-        // Visit next city
         for (int i = 0; i < n; i++) {
-
-            if (!visited[i] && cost[city][i] > 0) {
-
-                visited[i] = true;
-
+            if (!vis[i] && cost[city][i] > 0) {
+                vis[i] = true;
                 path[count] = i;
 
-                tsp(i,
-                    count + 1,
-                    totalCost + cost[city][i]);
+                tsp(i, count + 1, sum + cost[city][i]);
 
-                visited[i] = false;
+                vis[i] = false;
             }
         }
     }
@@ -61,36 +42,26 @@ public class p6 {
         n = sc.nextInt();
 
         cost = new int[n][n];
-        visited = new boolean[n];
-
+        vis = new boolean[n];
         path = new int[n];
-        bestPath = new int[n + 1];
+        best = new int[n + 1];
 
         System.out.println("Enter cost matrix:");
-
-        for (int i = 0; i < n; i++) {
-
-            for (int j = 0; j < n; j++) {
-
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
                 cost[i][j] = sc.nextInt();
-            }
-        }
 
-        visited[0] = true;
-
+        vis[0] = true;
         path[0] = 0;
 
         tsp(0, 1, 0);
 
-        System.out.println("\nMinimum Delivery Cost = " + minCost);
+        System.out.println("\nMinimum Cost = " + min);
 
-        System.out.print("Path: ");
-
-        for (int i = 0; i <= n; i++) {
-
-            System.out.print((bestPath[i] + 1) + " ");
-        }
+        System.out.print("Best Path = ");
+        for (int i = 0; i <= n; i++)
+            System.out.print(best[i] + " ");
 
         sc.close();
     }
-} 
+}
